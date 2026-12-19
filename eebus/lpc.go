@@ -196,6 +196,11 @@ func (b *Bridge) SetLPCLimit(value float64) {
 	b.mu.Lock()
 	st := b.lpcState
 	b.mu.Unlock()
+	// Second gate after parseFinite: NaN slips through math.Min/Max.
+	if math.IsNaN(value) || math.IsInf(value, 0) {
+		log.Printf("Ignoring power limit %v: not a finite number", value)
+		return
+	}
 	value = math.Max(0, math.Min(value, b.lpcMax(st)))
 	b.mu.Lock()
 	b.lpcLimitSet = true

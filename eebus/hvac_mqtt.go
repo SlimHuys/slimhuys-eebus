@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 
@@ -256,9 +255,9 @@ func (p *Publisher) subscribeHVAC(c paho.Client) {
 	t := p.topics
 	str := func(msg paho.Message) string { return strings.TrimSpace(string(msg.Payload())) }
 	num := func(msg paho.Message) (float64, bool) {
-		v, err := strconv.ParseFloat(str(msg), 64)
+		v, err := parseFinite(str(msg))
 		if err != nil {
-			log.Printf("Ignoring %q on %s: not a number", msg.Payload(), msg.Topic())
+			log.Printf("Ignoring %q on %s: not a finite number", msg.Payload(), msg.Topic())
 		}
 		return v, err == nil
 	}

@@ -53,3 +53,12 @@ configuration:
     name: MQTT topic-prefix
   debug:
     name: Debug-logging
+  read_only:
+    name: Alleen lezen
+    description: Lees de warmtepomp alleen uit; negeer opdrachten via MQTT (vermogenslimiet, warm water, kamertemperatuur).
+  mqtt_tls:
+    name: MQTT via TLS
+    description: Verbind met TLS met de broker (meestal poort 8883). Het certificaat van de broker wordt altijd gecontroleerd.
+  mqtt_ca_file:
+    name: MQTT CA-bestand
+    description: Optioneel PEM-bestand met de CA van het brokercertificaat, bijvoorbeeld /ssl/ca.pem.
