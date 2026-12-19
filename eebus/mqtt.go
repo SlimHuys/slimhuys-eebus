@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -272,6 +271,11 @@ type Publisher struct {
 }
 
 func NewPublisher(cfg Config, device DeviceInfo, handler CommandHandler) *Publisher {
+	if cfg.ReadOnly {
+		// No handler = no command subscriptions (see onConnect).
+		handler = nil
+		log.Printf("read_only is on: commands from MQTT are ignored")
+	}
 	p := &Publisher{
 		handler:    handler,
 		announced:  map[string]string{},
@@ -282,8 +286,17 @@ func NewPublisher(cfg Config, device DeviceInfo, handler CommandHandler) *Publis
 		fresh:      map[string]bool{},
 	}
 
+	tlsCfg, err := mqttTLSConfig(cfg)
+	if err != nil {
+		log.Fatalf("mqtt tls: %v", err)
+	}
+	scheme := "tcp"
+	if tlsCfg != nil {
+		scheme = "ssl"
+	}
 	opts := paho.NewClientOptions().
-		AddBroker(fmt.Sprintf("tcp://%s:%d", cfg.MQTTHost, cfg.MQTTPort)).
+		AddBroker(fmt.Sprintf("%s://%s:%d", scheme, cfg.MQTTHost, cfg.MQTTPort)).
+		SetTLSConfig(tlsCfg).
 		SetClientID(fmt.Sprintf("%s_%s", cfg.TopicPrefix, device.shortSKI())).
 		SetUsername(cfg.MQTTUsername).
 		SetPassword(cfg.MQTTPassword).
@@ -329,9 +342,9 @@ func (p *Publisher) onConnect(c paho.Client) {
 	})
 	if p.handler != nil {
 		c.Subscribe(p.topics.lpcLimitSet(), 1, func(_ paho.Client, msg paho.Message) {
-			v, err := strconv.ParseFloat(strings.TrimSpace(string(msg.Payload())), 64)
+			v, err := parseFinite(string(msg.Payload()))
 			if err != nil {
-				log.Printf("Ignoring power limit %q: not a number", msg.Payload())
+				log.Printf("Ignoring power limit %q: not a finite number", msg.Payload())
 				return
 			}
 			p.handler.SetLPCLimit(v)

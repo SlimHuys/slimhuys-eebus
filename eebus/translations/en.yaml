@@ -51,3 +51,12 @@ configuration:
     name: MQTT topic prefix
   debug:
     name: Debug logging
+  read_only:
+    name: Read only
+    description: Only read the heat pump; ignore commands over MQTT (power limit, hot water, room temperature).
+  mqtt_tls:
+    name: MQTT over TLS
+    description: Connect to the broker with TLS (usually port 8883). The broker certificate is always verified.
+  mqtt_ca_file:
+    name: MQTT CA file
+    description: Optional PEM file with the CA of the broker certificate, e.g. /ssl/ca.pem.

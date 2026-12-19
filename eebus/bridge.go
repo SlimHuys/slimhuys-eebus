@@ -119,6 +119,14 @@ func (b *Bridge) useSKI(ski string) {
 	b.mu.Unlock()
 
 	log.Printf("Using EEBUS device %s (%s)", ski, b.device.displayName())
+	if b.cfg.DeviceSKI == "" {
+		// Picked automatically: keep this device from now on (see pin.go).
+		if err := savePinnedSKI(b.cfg.DataDir, ski); err != nil {
+			log.Printf("Could not remember device %s: %v", ski, err)
+		} else {
+			log.Printf("Remembered device %s; other EEBUS devices are ignored from now on", ski)
+		}
+	}
 	broker := fmt.Sprintf("%s:%d", b.cfg.MQTTHost, b.cfg.MQTTPort)
 	log.Printf("MQTT broker: %s (user %q)", broker, b.cfg.MQTTUsername)
 	pub.Connect(broker)

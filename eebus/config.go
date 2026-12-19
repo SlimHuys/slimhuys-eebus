@@ -28,6 +28,17 @@ type Config struct {
 	StaleAfter      int    `json:"stale_after"`
 	Debug           bool   `json:"debug"`
 
+	// ReadOnly: only read the device; ignore every command topic (power
+	// limit, hot water, room). Anyone who can publish on the broker could
+	// otherwise steer the heat pump.
+	ReadOnly bool `json:"read_only"`
+
+	// MQTTTLS connects to the broker over TLS (ssl://). MQTTCAFile is an
+	// optional PEM file with the CA that signed the broker certificate
+	// (e.g. /ssl/ca.pem); without it the system roots are used.
+	MQTTTLS    bool   `json:"mqtt_tls"`
+	MQTTCAFile string `json:"mqtt_ca_file"`
+
 	// A switched-on power limit ends by itself after this many minutes;
 	// 0 = never. Protects against a forgotten automation.
 	PowerLimitMaxMinutes int `json:"power_limit_max_minutes"`

@@ -28,7 +28,7 @@ bridges (or evcc's EEBUS connection) before you start this one.
 
 | Option | Default | Meaning |
 |---|---|---|
-| `device_ski` | empty | SKI of the device. Empty = use the only EEBUS device found. |
+| `device_ski` | empty | SKI of the device. Empty = use the only EEBUS device found, and remember it (file `pinned_device_ski` in the add-on data): after that other EEBUS devices are ignored. Set `device_ski` to choose another device. |
 | `mqtt_host` … `mqtt_password` | empty | External broker. Empty = Mosquitto add-on. |
 | `poll_interval` | 300 | Seconds between polls. The device pushes changes itself; polling is a safety net. |
 | `stale_after` | 720 | A value not refreshed for this long becomes *unavailable*. Minimum: two poll intervals. |
@@ -37,6 +37,9 @@ bridges (or evcc's EEBUS connection) before you start this one.
 | `grid_energy_consumed_entity` / `grid_energy_feed_in_entity` | empty | Optional grid energy totals (kWh). |
 | `port` | 4713 | TCP port for incoming EEBUS connections. |
 | `debug` | false | Log every received value. |
+| `read_only` | false | Only read the heat pump; commands over MQTT (power limit, hot water, room) are ignored. Anyone who can publish on your broker can otherwise steer the heat pump. |
+| `mqtt_tls` | false | Connect to the broker over TLS (usually port 8883). The broker certificate is always verified. |
+| `mqtt_ca_file` | empty | Optional PEM file with the CA of the broker certificate, e.g. `/ssl/ca.pem`. |
 
 ## Entities
 

@@ -110,6 +110,12 @@ func main() {
 	}
 	conf.SetAlternateIdentifier("SlimHuys-EEBUS-" + serial)
 
+	if cfg.DeviceSKI == "" {
+		if ski := loadPinnedSKI(cfg.DataDir); ski != "" {
+			cfg.DeviceSKI = ski
+			log.Printf("Using device %s picked earlier (remove %s or set device_ski to change)", ski, pinnedSKIFile)
+		}
+	}
 	b := NewBridge(cfg)
 	b.svc = service.NewService(conf, b)
 	// Accept the device's pairing request once the user trusted us in the

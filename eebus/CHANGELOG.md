@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0
+
+Security:
+
+- An automatically chosen device (no `device_ski`) is remembered. Before,
+  after every restart the add-on trusted whichever single EEBUS device showed
+  up; a second device or a spoofed announcement could take its place.
+- A power limit or setpoint of `NaN` or `Inf` over MQTT is refused. `NaN`
+  passed through the min/max clamp and reached the heat pump unchanged.
+- New option `read_only`: ignore all commands over MQTT.
+- New options `mqtt_tls` and `mqtt_ca_file`: TLS to the broker, certificate
+  always verified.
+- Base images pinned to a digest.
+
 ## 0.3.6
 
 - Power limit: the VR940 drops an active limit by itself after about 60
