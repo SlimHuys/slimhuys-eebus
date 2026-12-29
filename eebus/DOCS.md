@@ -62,6 +62,13 @@ The VR940 pushes power about once a minute when it changes and temperatures
 every five minutes. It does not report energy counters; use a Riemann sum
 integral helper on the power sensor for the Energy dashboard.
 
+The VR940 sends temperatures in coarse steps: hot water in whole degrees,
+room and outdoor temperature in steps of 0.5 °C. The myVAILLANT app shows
+more decimals, so 49.7 °C there is 50 °C here. The add-on does not round; the
+finer value is not available over EEBUS. Measured by others on a VR940 and on
+a VR940f with firmware 404.1.30, see
+[volschin/eebus-ha-bridge#137](https://github.com/volschin/eebus-ha-bridge/issues/137).
+
 ## Power limit
 
 The VR940 accepts a limit on its electrical power (EEBUS *Limitation of Power
@@ -163,6 +170,19 @@ in-process reconnect has not. **Turn on Watchdog on the add-on's Info tab**,
 otherwise the Supervisor leaves the add-on stopped.
 
 ## Troubleshooting
+
+**A temperature does not change, or differs a little from the myVAILLANT
+app.** Usually this is the step size of the VR940 (see [Entities](#entities)):
+the hot water temperature only changes per whole degree. To check that values
+still arrive, look at the *Last update* sensor: it should move at least every
+`poll_interval` (5 minutes by default), even when the temperature stays the
+same. If it does not, turn on Watchdog, set `debug: true`, restart the add-on
+and look at the log.
+
+Looking at the broker directly, for example with MQTT Explorer? The `state`
+topics are retained and keep the last number even when no new values arrive.
+The `last_update` attribute shows how old it is; in Home Assistant the sensor
+turns *unavailable* after `stale_after`.
 
 **Connected, but no values at all.** Seen once on a VR940: after a series of
 power limit writes and quick reconnects, the gateway accepted the connection
